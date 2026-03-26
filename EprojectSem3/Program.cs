@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -28,6 +29,8 @@ builder.Services.AddScoped<ISubscriptionRepository, SubscriptionService>();
 builder.Services.AddScoped<IImageRepository, ImageService>();
 builder.Services.AddHostedService<SubscriptionExpiryChecker>();
 builder.Services.AddScoped<IBlogRepository, BlogService>();
+builder.Services.AddScoped<IConversationRepository, ConversationService>();
+builder.Services.AddScoped<IMessageRepository, MessageService>();
 builder.Services.AddSingleton(x =>
     new PaypalClient(
         builder.Configuration["PayPalOptions:ClientId"],
@@ -115,6 +118,8 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapHub<EprojectSem3.Hubs.ChatHub>("/chatHub");
 
 app.Run();
 

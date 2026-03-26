@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 
 namespace DataAccessLayer_DAL.Models
@@ -53,5 +53,9 @@ namespace DataAccessLayer_DAL.Models
         public ICollection<Transaction>? Transactions { get; set; }
         public ICollection<BookMark>? BookMarks { get; set; }
         public ICollection<Rating>? Ratings { get; set; }
+
+        public ICollection<Conversation>? ConversationsAsUser1 { get; set; }
+        public ICollection<Conversation>? ConversationsAsUser2 { get; set; }
+        public ICollection<Message>? Messages { get; set; }
     }
 }

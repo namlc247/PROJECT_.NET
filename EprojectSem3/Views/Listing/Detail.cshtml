@@ -1,4 +1,4 @@
-﻿@model DataAccessLayer_DAL.Models.Listing
+@model DataAccessLayer_DAL.Models.Listing
 @{
 
 	ViewData["Title"] = "Detail";
@@ -320,6 +320,12 @@
 								<p>@(Model.User.Role == 0 ? "Private Seller" : Model.User.Role == 1 ? "Agent" : "Admin")</p>
 							</div>
 						</div>
+						@if (ViewBag.userId != null && ViewBag.userId != Model.UserId)
+						{
+							<a href="/Chat/Index?userId=@Model.UserId" class="btn btn-primary d-block w-100 mt-3">
+								<i class="feather-message-circle"></i> Message Seller
+							</a>
+						}
 					</div>
 
 				</div>

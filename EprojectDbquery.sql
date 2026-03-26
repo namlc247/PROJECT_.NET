@@ -1,4 +1,4 @@
-﻿--use master
+--use master
 --go
 --drop database EprojectSem3
 --go
@@ -623,3 +623,28 @@ VALUES
     (13, 13, 4.1, N'Comfortable and great service.', '2025-03-17 09:10:00'),
     (14, 14, 3.5, N'Decent stay, but parking is an issue.', '2025-03-18 10:30:00'),
     (15, 15, 4.9, N'Perfect for a family trip!', '2025-03-19 12:00:00');
+
+-- --------------------------------------------------------
+-- Chat feature tables
+-- --------------------------------------------------------
+
+CREATE TABLE Conversations (
+    ConversationId INT IDENTITY(1,1) PRIMARY KEY,
+    User1Id INT NOT NULL,
+    User2Id INT NOT NULL,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    UpdatedAt DATETIME,
+    FOREIGN KEY (User1Id) REFERENCES Users(UserId),
+    FOREIGN KEY (User2Id) REFERENCES Users(UserId)
+);
+
+CREATE TABLE Messages (
+    MessageId INT IDENTITY(1,1) PRIMARY KEY,
+    ConversationId INT NOT NULL,
+    SenderId INT NOT NULL,
+    Content NVARCHAR(MAX) NOT NULL,
+    IsRead BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    FOREIGN KEY (ConversationId) REFERENCES Conversations(ConversationId) ON DELETE CASCADE,
+    FOREIGN KEY (SenderId) REFERENCES Users(UserId)
+);
