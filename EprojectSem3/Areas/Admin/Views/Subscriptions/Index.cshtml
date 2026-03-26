@@ -1,0 +1,126 @@
+﻿@model IEnumerable<DataAccessLayer_DAL.Models.Subscription>
+
+@{
+    ViewData["bonus"] = "page-settings";
+    ViewData["Title"] = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int index = 1;
+}
+
+<div class="content-page-header content-page-headersplit mb-0">
+    <h5>Membership</h5>
+    <div class="list-btn">
+        <ul>
+            <li>
+                <form class="d-flex " id="myForm" asp-controller="Subscriptions" asp-action="Index" method="get">
+                    <input type="text" name="keyword" placeholder="Search" value="@ViewData["Keyword"]" class="form-control me-2">
+                    <button type="submit" class="btn btn-danger active">Filter</button>
+                    <a asp-action="Index" asp-controller="Subscriptions" class="btn btn-secondary">Clear</a>
+                </form>
+            </li>
+            <li>
+                <a class="btn btn-primary" asp-action="Create"><i class="fa fa-plus me-2"></i>Add New</a>
+            </li>
+        </ul>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12 ">
+        <div class="table-resposnive table-div">
+            <table class="table datatable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Duration</th>
+                        <th>MaxAds</th>
+                        <th>IsPriorityAd </th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>@index</td>
+                            <td>@s.Name</td>
+                            <td>@s.Price</td>
+                            <td>@s.Duration day</td>
+                            <td>@s.MaxAds</td>
+                            <td>
+                                @(s.IsAgent == true ? "Yes" : "No")
+                            </td>
+                            <td>
+                                <div class="table-actions d-flex">
+                                    <a class="delete-table me-2" asp-action="Edit" asp-route-id="@s.SubscriptionId">
+                                        <img src="~/assets/admin/assets/img/icons/edit.svg" alt="svg">
+                                    </a>
+                                    <a class="delete-table" data-id="@s.SubscriptionId" data-bs-toggle="modal" data-bs-target="#delete-item">
+                                        <img src="~/assets/admin/assets/img/icons/delete.svg" alt="svg">
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- Delete -->
+<div class="modal fade" id="delete-item" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered ">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Delete Categories</h5>
+                <button type="button" class="btn-close close-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <form asp-action="Delete" asp-controller="Subscriptions" method="post">
+                <div class="modal-body py-0">
+                    <div class="del-modal">
+                        <p>Are you sure want to Delete?</p>
+                        <!-- ID được chèn động thông qua JavaScript -->
+                        <input type="hidden" name="id" id="Subscriptions-id" />
+                    </div>
+                </div>
+                <div class="modal-footer pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Yes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- /Delete -->
+<script>
+    // Bắt sự kiện khi Modal mở
+    const deleteModal = document.getElementById('delete-item');
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        // Lấy phần tử nút bấm đã kích hoạt Modal
+        const button = event.relatedTarget;
+        // Lấy giá trị ID từ data-id
+        const SubscriptionsId = button.getAttribute('data-id');
+
+        // Cập nhật giá trị ID vào input hidden trong Modal
+        const SubscriptionsIdInput = deleteModal.querySelector('#Subscriptions-id');
+        SubscriptionsIdInput.value = SubscriptionsId;
+    });
+</script>
+
+<script>
+    // Kiểm tra TempData để hiển thị thông báo
+    const message = '@TempData["msg"]';
+    const alertType = '@TempData["AlertType"]';
+
+    if (message) {
+        Swal.fire({
+            icon: alertType || 'info', // Loại alert: success, error, warning, info
+            title: 'Notification',
+            text: message,
+        });
+    }
+</script>

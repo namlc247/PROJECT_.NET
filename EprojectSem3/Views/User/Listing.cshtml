@@ -1,0 +1,238 @@
+﻿@{
+    ViewData["Title"] = "My Listing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+@using X.PagedList.Mvc.Core;
+@model X.PagedList.IPagedList<DataAccessLayer_DAL.Models.Listing>
+
+<!-- Breadscrumb Section -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center text-center">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title">My Listing</h2>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Breadscrumb Section -->
+<!-- Dashboard Content -->
+<div class="dashboard-content listing-section ">
+    <div class="container">
+        <div class="">
+            <ul class="dashborad-menus">
+                <li>
+                    <a asp-controller="User" asp-action="Index">
+                        <i class=" feather-grid"></i> <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="Detail">
+                        <i class="fa-solid fa-user"></i> <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="ChangePassword">
+                        <i class="feather-lock"></i> <span>Change Password</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="Listing">
+                        <i class="feather-list"></i> <span>My Listing</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="BookMark">
+                        <i class="feather-bookmark"></i> <span>BookMark</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="Subscription">
+                        <i class="feather-list"></i> <span>My Subscription</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Home" asp-action="Logout">
+                        <i class="fas fa-light fa-circle-arrow-left"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="dash-listingcontent dashboard-info">
+            <div class="dash-cards card">
+                <div class="card-header">
+                    <h4>My Listings</h4>
+                    <a class="nav-link add-listing" asp-controller="Listing" asp-action="Create"><span><i class="fa-solid fa-plus"></i></span>Add Listing</a>
+                </div>
+                <div class="card-body">
+                    <div class="listing-search">
+                        <div class="filter-content form-set">
+                            <div class="group-img">
+                                <form id="myForm" asp-controller="User" asp-action="Listing" method="get">
+                                    <input type="text" name="search" placeholder="Search" class="form-control" style="color:black">
+                                <i class="feather-search"></i>
+                                </form>
+                            </div>
+                            
+                               
+                            
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="listing-table datatable" id="listdata-table">
+                            <thead>
+                                <tr>
+                                    <th class="no-sort">Image</th>
+                                    <th class="no-sort">Details</th>
+                                    <th>Status</th>
+                                    <th class="no-sort">CreateAt</th>
+                                    <th class="no-sort">UpdateAt</th>
+                                    <th class="no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class=""> <a asp-action="Detail" asp-controller="Listing" asp-route-id="@item.ListingId"><img class="img-fluid avatar-img" src="/@item.Image" alt="" width="200px" height="150px"></a></div>
+                                        </td>
+                                        <td>
+                                            <h6><a asp-action="Detail" asp-controller="Listing" asp-route-id="@item.ListingId">@item.Title</a></h6>
+                                            <div class="listingtable-rate"><a href="javascript:void(0)" class="cat-icon"><i class="fa-regular fa-circle-stop"></i> @item.Category.Name</a> <span class="discount-amt">$ @item.Price</span></div>
+                                        </td>
+                                        <td><span class="status-text">@(item.Status == 1 ? "Published" : "UnPublished")</span></td>
+                                        <td><span class="views-count"> @(item.CreatedAt.HasValue ? item.CreatedAt.Value.ToString("dd-MM-yyyy") : "N/A")</span></td>
+                                        <td><span class="views-count"> @(item.UpdatedAt.HasValue ? item.UpdatedAt.Value.ToString("dd-MM-yyyy") : "N/A") </span></td>
+                                        <td>
+                                            <div class="action">
+                                                <a asp-action="Detail" asp-controller="Listing" asp-route-id="@item.ListingId" class="action-btn btn-view"><i class="feather-eye"></i></a>
+                                                <a asp-controller="Listing" asp-action="Edit" asp-route-id="@item.ListingId" class="action-btn btn-edit"><i class="feather-edit-3"></i></a>
+                                                <a class="delete-table action-btn btn-view" data-id="@item.ListingId" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete-item">
+                                                    <img src="~/assets/admin/assets/img/icons/delete.svg" alt="svg">
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Shop Breadcrumb Area Start -->
+                    <div class="shop-breadcrumb-area border-default mt-40">
+                        <div class="row">
+                            <div class="col-lg-4 col-md-6 col-sm-5 col-12">
+                                Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) / @Model.PageCount
+                            </div>
+                            <div class="col-lg-8 col-md-6 col-sm-7 col-12">
+                                <ul class="pagination justify-content-center">
+                                    <!-- Previous button -->
+                                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                                        <a class="page-link" href="?sort=@ViewContext.HttpContext.Request.Query["sort"]&search=@ViewBag.search&page=@(Model.PageNumber - 1)" aria-label="Previous">
+                                            &lt;
+                                        </a>
+                                    </li>
+
+                                    <!-- Page numbers -->
+                                    @for (int i = 1; i <= Model.PageCount; i++)
+                                    {
+                                        <li class="page-item @(Model.PageNumber == i ? "active" : "")">
+                                            <a class="page-link" href="?sort=@ViewContext.HttpContext.Request.Query["sort"]&search=@ViewBag.search&page=@i">@i</a>
+                                        </li>
+                                    }
+
+                                    <!-- Ellipsis for skipped pages -->
+                                    @if (Model.PageCount > 5 && Model.PageNumber > 3)
+                                    {
+                                        <li class="page-item disabled">
+                                            <a class="page-link">…</a>
+                                        </li>
+                                    }
+
+                                    <!-- Next button -->
+                                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                                        <a class="page-link" href="?sort=@ViewContext.HttpContext.Request.Query["sort"]&search=@ViewBag.search&page=@(Model.PageNumber + 1)" aria-label="Next">
+                                            &gt;
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Dashboard Content -->
+
+<div class="modal fade" id="delete-item" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered ">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Delete Listing</h5>
+                <button type="button" class="btn-close close-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <form asp-action="Delete" asp-controller="Listing" method="post">
+                <div class="modal-body py-0">
+                    <div class="del-modal">
+                        <p>Are you sure want to Delete?</p>
+                        <!-- ID được chèn động thông qua JavaScript -->
+                        <input type="hidden" name="id" id="listing-id" />
+                    </div>
+                </div>
+                <div class="modal-footer pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Yes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- /Delete -->
+<script>
+    // Bắt sự kiện khi Modal mở
+    const deleteModal = document.getElementById('delete-item');
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        // Lấy phần tử nút bấm đã kích hoạt Modal
+        const button = event.relatedTarget;
+        // Lấy giá trị ID từ data-id
+        const categoryId = button.getAttribute('data-id');
+
+        // Cập nhật giá trị ID vào input hidden trong Modal
+        const categoryIdInput = deleteModal.querySelector('#listing-id');
+        categoryIdInput.value = categoryId;
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("myForm");
+
+        // Lắng nghe sự kiện keydown trên toàn bộ form
+        form.addEventListener("keydown", function (event) {
+            // Kiểm tra nếu phím được nhấn là Enter
+            if (event.key === "Enter") {
+                event.preventDefault(); // Ngăn trình duyệt thực hiện hành động mặc định (nếu cần)
+                form.submit(); // Submit form
+            }
+        });
+    });
+
+</script>
+<script>
+    // Kiểm tra TempData để hiển thị thông báo
+    const message = '@TempData["msg"]';
+    const alertType = '@TempData["AlertType"]';
+
+    if (message) {
+        Swal.fire({
+            icon: alertType || 'info', // Loại alert: success, error, warning, info
+            title: 'Notification',
+            text: message,
+        });
+    }
+</script>

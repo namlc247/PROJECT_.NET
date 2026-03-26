@@ -1,0 +1,274 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>@ViewData["title"]</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="~/assets/img/favicon.png">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+
+    <!-- Fontawesome CSS -->
+    <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/all.min.css">
+
+    <!-- Select2 CSS -->
+    <link rel="stylesheet" href="~/assets/plugins/select2/css/select2.min.css">
+
+    <!-- Aos CSS -->
+    <link rel="stylesheet" href="~/assets/plugins/aos/aos.css">
+
+    <!-- Datetimepicker CSS -->
+    <link rel="stylesheet" href="~/assets/css/bootstrap-datetimepicker.min.css">
+
+    <!-- Fearther CSS -->
+    <link rel="stylesheet" href="~/assets/css/feather.css">
+
+    <!-- Owl carousel CSS -->
+    <link rel="stylesheet" href="~/assets/css/owl.carousel.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="~/assets/css/style.css">
+
+    <!-- CDN -->
+    <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.css">
+    <style>
+        .fancybox__container {
+            max-width: 100% !important; 
+            max-height: 100% !important; 
+            z-index:10000 !important;
+        }
+    
+    </style>
+
+</head>
+
+<body>
+
+    <div class="main-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <nav class="navbar navbar-expand-lg header-nav">
+                    <div class="navbar-header">
+                        <a id="mobile_btn" href="javascript:void(0);">
+                            <span class="bar-icon">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </span>
+                        </a>
+                        <a href="/" class="navbar-brand logo">
+                            <img src="~/assets/img/icons/logo.svg" class="img-fluid" alt="Logo">
+                        </a>
+                        <a href="index.html" class="navbar-brand logo-small">
+                            <img src="~/assets/img/logo.png" class="img-fluid" alt="Logo">
+                        </a>
+                    </div>
+                    <div class="main-menu-wrapper">
+                        <div class="menu-header">
+                            <a href="index.html" class="menu-logo">
+                                <img src="~/assets/img/logo.png" class="img-fluid" alt="Logo">
+                            </a>
+                            <a id="menu_close" class="menu-close" href="javascript:void(0);">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                        <ul class="main-nav">
+                            <li class="megamenu">
+                                <a asp-action="Index" asp-controller="Home">Home <i class="fas"></i></a>
+                            </li>
+                            <li class="">
+                                <a asp-action="Index" asp-controller="Listing">Listings <i class="fas"></i></a>
+                            </li>
+                            <li class="">
+                                <a asp-action="AboutUs" asp-controller="Home">About Us <i class="fas"></i></a>
+                            </li>
+                            <li class="">
+                                <a asp-action="Index" asp-controller="Blog">Blog</a>
+                            </li>
+                            <li class="">
+                                <a asp-action="Contact" asp-controller="Home">Contact <i class="fas"></i></a>
+                            </li>
+                            <li class="">
+                                <a asp-action="FaQ" asp-controller="Home">FaQ <i class="fas"></i></a>
+                            </li>
+                            <li class="">
+                                <a asp-action="Pricing" asp-controller="Home">Pricing <i class="fas"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <ul class="nav header-navbar-rht">
+                            <li class="nav-item">
+                                <a class="nav-link add-listing" asp-controller="Listing" asp-action="Create"><span><i class="fa-solid fa-plus"></i></span>Add Listing</a>
+                            </li>
+                            <li class="nav-item dropdown has-arrow logged-item">
+                                <a href="#" class="dropdown-toggle profile-userlink" data-bs-toggle="dropdown" aria-expanded="false">
+                                    
+                                    @{
+                                        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                        var image = User.FindFirst("ProfileImage")?.Value;
+                                    }
+                                    <img src="/@image">
+                                    <span>@User.Identity.Name</span>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <a class="dropdown-item" asp-controller="User" asp-action="Index">Profile</a>
+                                    <a class="dropdown-item" asp-controller="Home" asp-action="Logout">Logout</a>
+                                </div>
+                            </li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="nav header-navbar-rht">
+                            <li class="nav-item">
+                                <a class="nav-link header-reg" asp-controller="Home" asp-action="SignUp">Sign Up</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link header-login" asp-controller="Home" asp-action="Login"> Sign In</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link add-listing" asp-controller="Listing" asp-action="Create"><i class="fa-solid fa-plus"></i>Add Listing</a>
+                            </li>
+                        </ul>
+                    }
+                </nav>
+            </div>
+        </header>
+        <!-- /Header -->
+        <!-- Main -->
+        @RenderBody()
+        <!-- /Main -->
+        <!-- Footer -->
+        <section class="footer-six footer-nine">
+            <div class="footer-six-bg footer-nine-bg">
+                <img src="~/assets/img/bg/footer-bg.png" alt="">
+            </div>
+            <div class="container">
+                <div class="footer-six-bottom pt-0">
+                    <p class="mb-0">© 2024 Listee. All Rights Reserved.</p>
+                    <div class="footer-six-center-list">
+                        <ul>
+                            <li><a asp-action="Index" asp-controller="Home"> Home</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- /Footer -->
+    </div>
+
+    <!-- scrollToTop start -->
+    <div class="home-nine progress-wrap active-progress">
+        <svg class="progress-circle svg-content" width="99px" height="99px" viewBox="0 0 200 200">
+            <path d="  M 0, 35.5 C 0, 0 0, 0 35.5, 0 S 71, 0 71, 35.5 71, 71 35.5, 71 0, 71 0, 35.5"
+                  style="transition: stroke-dashoffset 10ms linear 0s; stroke-dasharray: 307.919px, 307.919px; stroke-dashoffset: 228.265px;">
+            </path>
+        </svg>
+    </div>
+    <!-- scrollToTop end -->
+    <!-- jQuery -->
+    <script data-cfasync="false" src="~/assets/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script src="~/assets/js/jquery-3.7.1.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Bootstrap Core JS -->
+    <script src="~/assets/js/bootstrap.bundle.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Datetimepicker JS -->
+    <script src="~/assets/js/moment.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+    <script src="~/assets/js/bootstrap-datetimepicker.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Select2 JS -->
+    <script src="~/assets/plugins/select2/js/select2.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Aos -->
+    <script src="~/assets/plugins/aos/aos.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Top JS -->
+    <script src="~/assets/js/backToTop.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Fearther JS -->
+    <script src="~/assets/js/feather.min.js" type="ead8df96e267ab1f23fcd5bd-text/javascript"></script>
+
+    <!-- counterup JS -->
+    <script src="~/assets/js/jquery.waypoints.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+    <script src="~/assets/js/jquery.counterup.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Sticky Sidebar JS -->
+    <script src="~/assets/plugins/theia-sticky-sidebar/ResizeSensor.js" type="ead8df96e267ab1f23fcd5bd-text/javascript"></script>
+    <script src="~/assets/plugins/theia-sticky-sidebar/theia-sticky-sidebar.js" type="ead8df96e267ab1f23fcd5bd-text/javascript"></script>
+
+    <!-- Fearther JS -->
+    <script src="~/assets/js/feather.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Owl Carousel JS -->
+    <script src="~/assets/js/owl.carousel.min.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <!-- Custom JS -->
+    <script src="~/assets/js/script.js" type="fc1053c9e199526e937fbf6a-text/javascript"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/@@fancyapps/ui/dist/fancybox.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@@fancyapps/ui/dist/fancybox.umd.js"></script>
+
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.0/jquery.min.js"></script>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js"></script>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.min.js"></script>
+    <script src="~/assets/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="fc1053c9e199526e937fbf6a-|49" defer></script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.css" rel="stylesheet" />
+    <script>
+              $(function () {
+
+            $(".rateyo").each(function () {
+                var rating = $(this).data("rateyo-rating");
+                $(this).rateYo({
+                    rating: rating
+                });
+
+                $('#ratingStar').val(rating);
+
+                $(this).parent().find('.result').text('rating : ' + rating);
+            });
+
+            // Update the rating value on change
+            $(".rateyo").on("rateyo.change", function (e, data) {
+                var rating = data.rating;
+
+                $(this).parent().find('.result').text('rating : ' + rating);
+
+                // Set the rating value to the hidden input
+                $('#ratingValue').val(rating);
+            });
+        });
+
+    </script>
+    <script>
+        // Kiểm tra TempData để hiển thị thông báo
+        const message = '@TempData["msg"]';
+        const alertType = '@TempData["AlertType"]';
+
+        if (message) {
+            Swal.fire({
+                icon: alertType || 'info',
+                title: 'Notification',
+                text: message,
+            });
+        }
+    </script>
+    
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

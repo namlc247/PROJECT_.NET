@@ -1,0 +1,117 @@
+﻿
+@{
+    ViewData["Title"] = "Contact";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+	@model DataAccessLayer_DAL.Models.Contact
+}
+
+<!--Inner Banner-->
+<div class="contactbanner innerbanner">
+	<div class="inner-breadcrumb">
+		<div class="container">
+			<div class="row align-items-center text-center">
+				<div class="col-md-12 col-12 ">
+					<h2 class="breadcrumb-title">Contact Us</h2>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!--/Inner Banner-->
+<!--contact Information-->
+<div class="contactus-info">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-6 contactus-img col-md-12">
+				<div class="contactleft-info">
+					<img src="~/assets/img/contactleftimg.jpg" class="img-fluid" alt="">
+					<div class="contactinfo-content">
+						<div class="contact-hours">
+							<h6>Hours</h6>
+							<ul>
+								<li>Tuesday - Saturday : 9am - 5pm</li>
+								<li>Closed on Sunday</li>
+							</ul>
+						</div>
+						<div class="contact-hours">
+							<h6>Contact Us</h6>
+							<ul>
+								<li>Tòa Nhà HTC, 250 Hoàng Quốc Việt, Cổ Nhuế, Cầu Giấy, Hà Nội, Việt Nam</li>
+								<li>Tel : +84 2437554010</li>
+								<li> Email : http://bachkhoa-aptech.edu.vn</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-6 contactright-map col-md-12">
+				<div class="google-maps">
+					<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3723.658663776323!2d105.78092597503192!3d21.046339480607386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab3b4220c2bd%3A0x1c9e359e2a4f618c!2sB%C3%A1ch%20Khoa%20Aptech!5e0!3m2!1svi!2s!4v1735111672518!5m2!1svi!2s" width="600" height="544" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!--/contact Information-->
+<!--contact Form-->
+<section class="contactusform-section">
+	<div class="container">
+		<div class="contact-info">
+			<h2>Contact <span>Us</span></h2>
+			<p>We are here to help you</p>
+		</div>
+		<div class="row align-items-center">
+			<div class="col-lg-5 col-md-5">
+				<div class="contactform-img">
+					<img src="~/assets/img/contactform-img.svg" class="img-fluid" alt="">
+				</div>
+			</div>
+			<div class="col-lg-7 col-md-7">
+
+				<div class="contactus-form">
+					<form asp-action="Contact" method="post" >
+						<div class="form-set">
+							<input type="text" class="form-control" placeholder="Name*" asp asp-for="Name" required>
+							<span asp-validation-for="Name" class="text-danger"></span>
+						</div>
+						<div class="form-set me-0">
+							<input type="email" class="form-control" placeholder="Email*" asp-for="Email" required>
+							<span asp-validation-for="Email" class="text-danger"></span>
+						</div>
+						<div class="form-set">
+							<input type="text" class="form-control" placeholder="Subject" asp-for="Subject" >
+							<span asp-validation-for="Subject" class="text-danger"></span>
+						</div>
+						<div class="form-set">
+							<textarea rows="4" class="form-control" placeholder="Write a Message*" asp-for="Content" required></textarea>
+							<span asp-validation-for="Content" class="text-danger"></span>
+						</div>
+						<div class="submit-section">
+							<button class="btn btn-primary submit-btn" type="submit"> Submit </button>
+						</div>
+					</form>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!--/contact Form-->
+
+<div class="footer">
+	<div class="container">
+		<div class="stay-tuned">
+			<h3>Stay Tuned With Us</h3>
+			<p>Subcribe to our newletter and never miss our latest news and promotions. Our newsletter is sent once a week, every thursday.</p>
+			<form>
+				<div class="form-set">
+					<div class="group-img">
+						<i class="feather-mail"></i>
+						<input type="text" class="form-control" placeholder="Enter Email Address">
+					</div>
+				</div>
+				<button class="btn btn-primary" type="submit"> Subscribe</button>
+			</form>
+		</div>
+	</div>
+</div>

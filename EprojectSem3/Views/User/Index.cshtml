@@ -1,0 +1,173 @@
+﻿@model DataAccessLayer_DAL.Models.User
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Breadscrumb Section -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center text-center">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title">Dashboard</h2>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Breadscrumb Section -->
+<!-- Dashboard Content -->
+<div class="dashboard-content">
+    <div class="container">
+        <div class="">
+            <ul class="dashborad-menus">
+                <li>
+                    <a asp-controller="User" asp-action="Index">
+                        <i class=" feather-grid"></i> <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="Detail">
+                        <i class="fa-solid fa-user"></i> <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="ChangePassword">
+                        <i class="feather-lock"></i> <span>Change Password</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="Listing">
+                        <i class="feather-list"></i> <span>My Listing</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="BookMark">
+                        <i class="feather-bookmark"></i> <span>BookMark</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="User" asp-action="Subscription">
+                        <i class="feather-list"></i> <span>My Subscription</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Home" asp-action="Logout">
+                        <i class="fas fa-light fa-circle-arrow-left"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="dashboard-details">
+            <div class="row">
+                <div class="col-lg-4 col-md-4">
+                    <div class="card dash-cards">
+                        <div class="card-body">
+                            <div class="dash-top-content">
+                                <div class="dashcard-img">
+                                    <img src="~/assets/img/icons/verified.svg" class="img-fluid" alt="">
+                                </div>
+                            </div>
+                            <div class="dash-widget-info">
+                                <h6>Active Listing</h6>
+                                <h3 class="counter">@ViewBag.CountListing</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <div class="card dash-cards">
+                        <div class="card-body">
+                            <div class="dash-top-content">
+                                <div class="dashcard-img">
+                                    <img src="~/assets/img/icons/rating.svg" class="img-fluid" alt="">
+                                </div>
+                            </div>
+                            <div class="dash-widget-info">
+                                <h6>Subscription </h6>
+                                <h3>@ViewBag.UserSub</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <div class="card dash-cards">
+                        <div class="card-body">
+                            <div class="dash-top-content">
+                                <div class="dashcard-img">
+                                    <img src="~/assets/img/icons/bookmark.svg" class="img-fluid" alt="">
+                                </div>
+                            </div>
+                            <div class="dash-widget-info">
+                                <h6>Bookmark</h6>
+                                <h3>@ViewBag.countBookMark</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row dashboard-info">
+                <div class="card dash-cards">
+                    <div class="card-header">
+                        <h4>Page Views</h4>
+                        @* <select class="btn filter-select3">
+                            <option>Filter</option>
+                            <option value="1">Day</option>
+                            <option value="7">Week</option>
+                            <option value="30">Month</option>
+                            <option value="90">3 Month</option>
+                            <option value="180">6 Month</option>
+                            <option value="365">Year</option>
+                        </select> *@
+                    </div>
+                    <div class="card-body">
+                        <div id="mychart" style="height: 250px;"></div>
+                        <div id="no-data-message" style="display: none; text-align: center; color: gray; font-size: 16px;">
+                            No data available to display.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Dashboard Content -->
+@section Scripts {
+    <script>
+        $(document).ready(function (){
+            var ChartMorris = new Morris.Bar({
+                 element: 'mychart',
+                 data: [],
+                 xkey: 'date',
+                 ykeys: ['listing'],
+                 labels: ["Number of new ads"]
+            });
+
+            $.ajax({
+                url: "@Url.Action("GetChartData3", "User")",
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    if(data && data.length > 0){
+                        ChartMorris.setData(data.map(function (item) {
+                            return {
+                                date: item.date,
+                                listing: item.listing,
+                            };
+                        }));
+                        $('#no-data-message').hide();
+                    }
+                    else
+                    {
+                        $('#mychart').hide();
+                        $('#no-data-message').show();
+                    }
+                },
+                error: function (error) {
+                    console.error("Error loading data:", error);
+                    $('#mychart').hide(); // Ẩn biểu đồ nếu xảy ra lỗi
+                    $('#no-data-message').text("An error occurred while loading data.").show(); // Thông báo lỗi
+                }
+            });
+        });
+    </script>
+}

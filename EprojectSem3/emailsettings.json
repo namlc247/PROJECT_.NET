@@ -1,0 +1,7 @@
+{
+    "SmtpServer": "smtp.gmail.com",
+    "Port": 587,
+    "SenderEmail": "nguyenthien2282004@gmail.com",
+    "SmtpPassword": "aodx yzvd alpw qnhc",
+    "EnableSsl": true
+}

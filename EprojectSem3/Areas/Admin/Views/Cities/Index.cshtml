@@ -1,0 +1,125 @@
+﻿@model IEnumerable<DataAccessLayer_DAL.Models.City>
+
+@{
+    ViewData["bonus"] = "page-settings";
+    ViewData["Title"] = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int index = 1;
+}
+
+<div class="content-page-header content-page-headersplit">
+    <h5>City</h5>
+    <div class="list-btn">
+        <ul>
+            <form id="sortForm" class="d-flex" asp-controller="Cities" asp-action="Search" method="get">
+                <input type="text" name="name" placeholder="Search" class="form-control me-2">
+                <select id="sortSelect" onchange="submitSortForm()" class="select select2-hidden-accessible" tabindex="-1" aria-hidden="true" name="id" asp-items="@ViewBag.region">
+                    <option value="">Select region</option>
+                </select>
+                <button type="submit" class="btn btn-danger">Filter</button>
+                <a asp-action="Index" asp-controller="Cities" class="btn btn-secondary">Clear</a>
+            </form>
+            <li>
+                <a class="btn btn-primary" asp-action="Create"><i class="fa fa-plus me-2"></i>Add City</a>
+            </li>
+        </ul>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12 ">
+        <div class="table-resposnive">
+            <table class="table datatable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>City Name</th>
+                        <th>Region Of City</th>                       
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>@index</td>
+                            <td>@c.Name</td>
+                            <td>@c.Region.Name</td>
+                            <td>
+                                <div class="table-actions d-flex">
+                                    <a class="delete-table me-2" asp-action="Edit" asp-route-id="@c.CityId">
+                                        <img src="~/assets/admin/assets/img/icons/edit.svg" alt="svg">
+                                    </a>
+                                    <a class="delete-table" data-id="@c.CityId" data-bs-toggle="modal" data-bs-target="#delete-item">
+                                        <img src="~/assets/admin/assets/img/icons/delete.svg" alt="svg">
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- Delete -->
+<div class="modal fade" id="delete-item" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered ">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Delete Cities</h5>
+                <button type="button" class="btn-close close-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <form asp-action="Delete" asp-controller="Cities" method="post">
+                <div class="modal-body py-0">
+                    <div class="del-modal">
+                        <p>Are you sure want to Delete?</p>
+                        <!-- ID được chèn động thông qua JavaScript -->
+                        <input type="hidden" name="id" id="cities-id" />
+                    </div>
+                </div>
+                <div class="modal-footer pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Yes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- /Delete -->
+<script>
+    // Bắt sự kiện khi Modal mở
+    const deleteModal = document.getElementById('delete-item');
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        // Lấy phần tử nút bấm đã kích hoạt Modal
+        const button = event.relatedTarget;
+        // Lấy giá trị ID từ data-id
+        const citiesId = button.getAttribute('data-id');
+        // Cập nhật giá trị ID vào input hidden trong Modal
+        const citiesIdInput = deleteModal.querySelector('#cities-id');
+        citiesIdInput.value = citiesId;
+    });
+</script>
+<script>
+    
+       function submitSortForm(){
+
+           document.getElementById('sortForm').submit();
+       }
+
+</script>
+<script>
+    // Kiểm tra TempData để hiển thị thông báo
+    const message = '@TempData["msg"]';
+    const alertType = '@TempData["AlertType"]';
+
+    if (message) {
+        Swal.fire({
+            icon: alertType || 'info', // Loại alert: success, error, warning, info
+            title: 'Notification',
+            text: message,
+        });
+    }
+</script>

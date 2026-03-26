@@ -1,0 +1,267 @@
+﻿@{
+	ViewData["title"] = "Edit Listing Admin Page";
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@model DataAccessLayer_DAL.Models.Listing
+
+<div class="content-page-header content-page-headersplit">
+	<h5>Edit Listings</h5>
+
+</div>
+
+<div class="row">
+	<div class="col-lg-12 m-auto">
+		<!-- Service Information -->
+		<form asp-controller="Listing" asp-action="Edit" method="post" enctype="multipart/form-data">
+			<input type="hidden" asp-for="ListingId"  />
+			<input type="hidden" asp-for="CreatedAt" />
+			<input id="imgOld" type="hidden" asp-for="Image" />
+			<fieldset id="first-field">
+				<div class="row">
+					<div class="col-md-6">
+						<div class="sub-title">
+							<h6>Title</h6>
+						</div>
+						<div class="form-set">
+							<input type="text" asp-for="Title" class="form-control" placeholder="Listing Name">
+							<span asp-validation-for="Title" class="text-danger"></span>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-set">
+							<label>Price</label>
+							<input type="text" asp-for="Price" class="form-control" placeholder="Enter Price">
+							<span asp-validation-for="Price" class="text-danger"></span>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-set">
+							<label>Category</label>
+							<select asp-for="CategoryId" asp-items="ViewBag.categories" class="select form-control">
+							</select>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-set">
+							<label> City</label>
+							<select asp-for="CityId" asp-items="ViewBag.city" class="select form-control">
+							</select>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-set">
+							<label>Status</label>
+							<ul class="custom-radiosbtn">
+								<li>
+									<label class="radiossets">
+										Active
+										<input type="radio" checked="checked" asp-for="Status" value="1">
+										<span class="checkmark-radio"></span>
+									</label>
+								</li>
+								<li>
+									<label class="radiossets">
+										Inactive
+										<input type="radio" asp-for="Status" value="0">
+										<span class="checkmark-radio"></span>
+									</label>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-set">
+							<label>Priority</label>
+							<ul class="custom-radiosbtn">
+								<li>
+									<label class="radiossets">
+										Active
+										<input type="radio" checked="checked" asp-for="Priority" value="1">
+										<span class="checkmark-radio"></span>
+									</label>
+								</li>
+								<li>
+									<label class="radiossets">
+										Inactive
+										<input type="radio" asp-for="Priority" value="0">
+										<span class="checkmark-radio"></span>
+									</label>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="col-md-12">
+						<div class="form-set">
+							<label>ShowContact</label>
+							<select asp-for="ContactViaForm" class="form-control">
+								<option value="">Show Contact</option>
+								@foreach (var contact in ViewBag.showContact)
+								{
+									<option value="@contact.Value">@contact.Text</option>
+								}
+							</select>
+							<span asp-validation-for="ContactViaForm" class="text-danger"></span>
+						</div>
+					</div>
+					<div class="col-md-12">
+						<div class="form-set">
+							<label>Description</label>
+							<textarea id="editor1" asp-for="Description" class="form-control" placeholder="Listing Name"></textarea>
+						</div>
+						<span asp-validation-for="Description" class="text-danger"></span>
+					</div>
+
+					<div class="col-md-12">
+						<div class="sub-title">
+							<h6>Image</h6>
+						</div>
+						<div class="form-uploads mb-4">
+							<div class="form-uploads-path">
+								<img src="~/assets/admin/assets/img/icons/upload.svg" alt="img">
+								<div class="file-browse">
+									<h6>Drag &amp; drop image or </h6>
+									<div class="file-browse-path">
+										<input type="file" id="singleFileInput" name="file">
+										<a href="javascript:void(0);"> Browse</a>
+									</div>
+								</div>
+								<h5>Supported formates: JPEG, PNG</h5>
+								<div id="singleFilePreview" class="preview-container"></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-md-12">
+						<div class="sub-title">
+							<h6>Image Detail</h6>
+						</div>
+						<div class="form-uploads mb-4">
+							<div class="form-uploads-path">
+								<img src="~/assets/admin/assets/img/icons/upload.svg" alt="img">
+								<div class="file-browse">
+									<h6>Drag &amp; drop image or </h6>
+									<div class="file-browse-path">
+										<input type="file" id="multiFileInput" name="files" multiple>
+										<a href="javascript:void(0);"> Browse</a>
+									</div>
+								</div>
+								<h5>Supported formates: JPEG, PNG</h5>
+								<div id="multiFilePreview" class="preview-container"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-md-12">
+						<div class="field-btns">
+							<button class="btn btn-submit" type="submit">Next <i class="fe fe-arrow-right ms-1"></i></button>
+						</div>
+					</div>
+				</div>
+			</fieldset>
+		</form>
+		<!-- /Service Information -->
+
+	</div>
+</div>
+
+@foreach(var i in ViewBag.Images as IEnumerable<DataAccessLayer_DAL.Models.Image>)
+{
+	<input type="hidden" id="imagesOld" value="@i.ImagePath" />
+}
+
+@section Scripts {
+	<script>
+		CKEDITOR.replace( 'editor1' );
+	</script>
+	<style>
+		.preview-image {
+			max-width: 100px;
+			max-height: 100px;
+			margin: 5px;
+			border: 1px solid #ddd;
+			border-radius: 5px;
+		}
+
+		.preview-container {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+	</style>
+	<script>
+		// Hiển thị ảnh từ input đơn
+		const imgOld = document.getElementById('imgOld').value;
+		const previewContainer = document.getElementById('singleFilePreview');
+		 if (imgOld) {
+			const img = document.createElement('img');
+			img.src = '/' + imgOld;
+			img.alt = 'Old Image';
+			img.className = 'preview-image';
+			previewContainer.appendChild(img);
+		}
+		document.getElementById('singleFileInput').addEventListener('change', function (event) {
+			
+			previewContainer.innerHTML = ''; // Xóa preview cũ
+			const file = event.target.files[0];
+			
+			if (file) {
+				const reader = new FileReader();
+				reader.onload = function (e) {
+					const img = document.createElement('img');
+					img.src = e.target.result;
+					img.alt = file.name;
+					img.className = 'preview-image';
+					previewContainer.appendChild(img);
+				};
+				reader.readAsDataURL(file);
+			} 
+		});
+
+		// Hiển thị ảnh từ input nhiều file
+		const oldImages = Array.from(document.querySelectorAll('input[id="imagesOld"]')).map(input => input.value);
+		const previewContainerMulti = document.getElementById('multiFilePreview');
+		if (oldImages) {
+			oldImages.forEach(imagePath => {
+				const img = document.createElement('img');
+				img.src = '/' + imagePath; // Đường dẫn ảnh cũ
+				img.alt = 'Old Image';
+				img.className = 'preview-image';
+				previewContainerMulti.appendChild(img);
+			});
+		}
+		
+		document.getElementById('multiFileInput').addEventListener('change', function (event) {
+
+			previewContainerMulti.innerHTML = ''; // Xóa preview cũ
+			const files = event.target.files;
+			Array.from(files).forEach(file => {
+				if (file) {
+					const reader = new FileReader();
+					reader.onload = function (e) {
+						const img = document.createElement('img');
+						img.src = e.target.result;
+						img.alt = file.name;
+						img.className = 'preview-image';
+						previewContainerMulti.appendChild(img);
+					};
+					reader.readAsDataURL(file);
+				}
+			});
+		});
+	</script>
+}
+<script>
+	// Kiểm tra TempData để hiển thị thông báo
+	const message = '@TempData["msg"]';
+	const alertType = '@TempData["AlertType"]';
+
+	if (message) {
+		Swal.fire({
+			icon: alertType || 'info', // Loại alert: success, error, warning, info
+			title: 'Notification',
+			text: message,
+		});
+	}
+</script>

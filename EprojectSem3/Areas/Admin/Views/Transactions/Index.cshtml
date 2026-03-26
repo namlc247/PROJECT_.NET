@@ -1,0 +1,132 @@
+﻿@model IEnumerable<DataAccessLayer_DAL.Models.Transaction>
+
+@{
+    ViewData["bonus"] = "page-settings";
+    ViewData["Title"] = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var index = 1;
+}
+
+<div class="content-page-header content-page-headersplit">
+    <h5>Transactions</h5>
+        <div class="list-btn">
+            <ul>
+                <li>
+                     <form class="d-flex "  id="myForm" asp-controller="Transactions" asp-action="Index" method="get">
+                                <input type="text" name="keyword" placeholder="Search" value="@ViewData["Keyword"]" class="form-control me-2">
+                                <input type="date" name="startDate" value="@ViewData["StartDate"]" class="form-control me-2">
+                                <input type="date" name="endDate" value="@ViewData["EndDate"]" class="form-control me-2">
+                                <button type="submit" class="btn btn-danger">Filter</button>
+                                <a asp-action="Index" asp-controller="Transactions" class="btn btn-secondary">Clear</a>
+                     </form>
+                
+                </li>
+               @*  <li>
+                    <a class="btn btn-primary" asp-action="Create"><i class="fa fa-plus me-2"></i>Add Transaction</a>
+                 </li> *@
+            </ul>
+        </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <table class="table datatable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>User Name</th>
+                        <th>Subscription</th>
+                        <th>Amount</th>
+                        <th>Transaction Date</th>
+                        <th>Payment Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td>@index</td>
+                            <td>@Html.DisplayFor(modelt => t.User.FullName)</td>
+                            <td>@Html.DisplayFor(modelt => t.Subscription.Name)</td>
+                            <td>@Html.DisplayFor(modelt => t.Amount)</td>
+                            <td>@Html.DisplayFor(modelt => t.TransactionDate)</td>
+                            <td>@(t.PaymentDate == null || t.PaymentDate == DateTime.MinValue ? "N/A" : t.PaymentDate.Value.ToString("dd/MM/yyyy"))</td>
+                            <td>
+                                <h6 class="@(t.IsPaid ? "badge-active" : "badge-inactive")">
+                                    @(t.IsPaid ? "Paid" : "Unpaid")
+                                </h6>
+                            </td>
+                            <td>
+                                <div class="table-actions d-flex">
+                                    <a class="delete-table me-2" asp-action="Details" asp-route-id="@t.TransactionId">
+                                        <img src="~/assets/admin/assets/img/icons/edit.svg" alt="svg">
+                                    </a>
+                                    <a class="delete-table" data-id="@t.TransactionId" data-bs-toggle="modal" data-bs-target="#delete-item">
+                                        <img src="~/assets/admin/assets/img/icons/delete.svg" alt="svg">
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- Delete -->
+<div class="modal fade" id="delete-item" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Delete Transaction</h5>
+                <button type="button" class="btn-close close-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <form asp-action="Delete" asp-controller="Transactions" method="post">
+                <div class="modal-body py-0">
+                    <div class="del-modal">
+                        <p>Are you sure want to Delete?</p>
+                        <!-- ID được chèn động thông qua JavaScript -->
+                        <input type="hidden" name="id" id="transaction-id" />
+                    </div>
+                </div>
+                <div class="modal-footer pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Yes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- /Delete -->
+<script>
+    // Bắt sự kiện khi Modal mở
+    const deleteModal = document.getElementById('delete-item');
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        // Lấy phần tử nút bấm đã kích hoạt Modal
+        const button = event.relatedTarget;
+        // Lấy giá trị ID từ data-id
+        const transactionId = button.getAttribute('data-id');
+
+        // Cập nhật giá trị ID vào input hidden trong Modal
+        const transactionIdInput = deleteModal.querySelector('#transaction-id');
+        transactionIdInput.value = transactionId;
+    });
+</script>
+<script>
+    // Kiểm tra TempData để hiển thị thông báo
+    const message = '@TempData["msg"]';
+    const alertType = '@TempData["AlertType"]';
+
+    if (message) {
+        Swal.fire({
+            icon: alertType || 'info', // Loại alert: success, error, warning, info
+            title: 'Notification',
+            text: message,
+        });
+    }
+</script>

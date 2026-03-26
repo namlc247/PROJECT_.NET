@@ -1,0 +1,138 @@
+﻿@model DataAccessLayer_DAL.Models.Blog
+
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content">
+    <form asp-controller="Blogs" asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Image" />
+        <div class="row">
+            <div class="col-lg-7 col-sm-12 m-auto">
+                <div class="content-page-header">
+                    <h5>Edit Blog</h5>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-set">
+                            <label>Blog ID</label>
+                            <input type="text" asp-for="BlogId" class="form-control" readonly />
+                        </div>
+                    </div>
+                    <div class="col-lg-12">
+                        <div class="form-set">
+                            <label>Title</label>
+                            <input type="text" asp-for="Title" class="form-control" placeholder="Enter Title" />
+                        </div>
+                    </div>
+                    <div class="col-lg-12">
+                        <div class="form-set">
+                            <label>Content<span>(Meta Tag)</span></label>
+                            <textarea id="editor1" asp-for="Content" class="form-control" placeholder="Content"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-12">
+                        <div class="form-set mb-1">
+                            <label>Blog Image</label>
+                        </div>
+                        <div class="form-uploads mb-4">
+                            <div class="form-uploads-path">
+                                <img src="~/assets/admin/assets/img/icons/upload.svg" alt="img">
+                                <div class="file-browse">
+                                    <h6>Drag & drop image or </h6>
+                                    <div class="file-browse-path">
+                                        <input type="file" name="file" id="singleFileInput">
+                                        <a href="javascript:void(0);"> Browse</a>
+                                    </div>
+                                </div>
+                                <h5>Supported formates: JPEG, PNG</h5>
+                                <div id="singleFilePreview" class="preview-container"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-12">
+                        <div class="form-set">
+                            <label>Status</label>
+                            <ul class="custom-radiosbtn">
+                                <li>
+                                    <label class="radiossets">
+                                        Active
+                                        <input type="radio" checked="checked" asp-for="Status" value="1">
+                                        <span class="checkmark-radio"></span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label class="radiossets">
+                                        Inactive
+                                        <input type="radio" asp-for="Status" value="0">
+                                        <span class="checkmark-radio"></span>
+                                    </label>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-12">
+                        <div class="form-set">
+                            <label>Created At</label>
+                            <input type="text" asp-for="CreatedAt" class="form-control" readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-lg-12">
+                        <div class="btn-path">
+                            <a asp-controller="Blogs" asp-action="Index" class="btn btn-cancel me-3">Cancel</a>
+                            <button type="submit" class="btn btn-submit">Update</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        CKEDITOR.replace( 'editor1' );
+    </script>
+    <style>
+        .preview-image {
+            max-width: 100px;
+            max-height: 100px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+    </style>
+    <script>
+                // Hiển thị ảnh từ input đơn
+        document.getElementById('singleFileInput').addEventListener('change', function (event) {
+            const previewContainer = document.getElementById('singleFilePreview');
+            previewContainer.innerHTML = ''; // Xóa preview cũ
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = file.name;
+                    img.className = 'preview-image';
+                    previewContainer.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

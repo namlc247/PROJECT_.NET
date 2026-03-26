@@ -1,0 +1,134 @@
+﻿@model DataAccessLayer_DAL.Models.Subscription
+@{
+	ViewData["Title"] = "Checkout";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!-- Breadscrumb Section -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center text-center">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title">Checkout Membership</h2>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Breadscrumb Section -->
+<!-- Profile Content -->
+<div class="dashboard-content listing-section ">
+	<div class="container">
+		<div class="profile-content">
+			<div class="messages-form">
+				<div class="card">
+					<div class="card-header">
+						<h2 class="text-center m-3">Subscription Pack</h2>
+					</div>
+					<div class="card-body">
+					@* 	<div class="">
+							<label class="col-form-label">Name:</label>
+							<label class="col-form-label">@Model.Name</label>
+						</div>
+						<div class="">
+							<label class="col-form-label">Price:</label>
+							<label class="col-form-label">@Model.Price $</label>
+						</div> *@
+						<div class="col-lg-5 d-flex col-md-6 m-auto">
+							<div class="price-card flex-fill">
+								<div class="price-head">
+									<div class="price-level">
+										<h6>@Model.Name</h6>
+									</div>
+									<h4>$@Model.Price<span>/ @(Model.Duration == 30 ? "month" : "year")</span></h4>
+								</div>
+								<div class="price-body">
+									<p>For most business that want to optimize web queries</p>
+									<ul>
+										<li class="active">Basic listing submission</li>
+										<li class="active">Max listing post ads @Model.MaxAds</li>
+										<li class="active">@Model.Duration days Availabilty</li>
+										<li class="inactive">Limited Support</li>
+										<li class="inactive">Edit your listing</li>
+										@if (Model.IsAgent == true)
+										{
+											<li class="active">Allow Enable/disable featured post ads</li>
+										}
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+					
+				</div>
+				<div class="card">
+					<div id="paypal-button-container" class="m-auto" style="width:1000px;">
+				</div>	
+			</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Profile Content -->
+
+@section Scripts{
+	 <script src="https://sandbox.paypal.com/sdk/js?client-id=@ViewBag.PaypalClientId">
+	 </script>
+	 <script>
+		 paypal.Buttons({
+			 style: {
+				disableMaxWidth:true
+			 },
+			createOrder() {
+				return fetch(`/Cart/create-paypal-order?id=@Model.SubscriptionId`, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					}
+				})
+					.then(response => {
+						if (!response.ok) {
+							return response.json().then(err => {
+								throw err;
+							});
+						}
+						return response.json(); 
+					})
+					.then(order => {
+						return order.id; 
+					})
+					.catch(err => {
+						alert(err.message); 
+						throw err; 
+					});
+			},
+			onApprove(data) {
+				return fetch(`/Cart/capture-paypal-order?orderID=${data.orderID}&subcriptionId=@Model.SubscriptionId`,{
+					method:"POST",
+					body: JSON.stringify({
+						orderID:data.orderID
+					})
+				})
+					.then((response) => {			
+						if (!response.ok) {
+							return response.json().then((err) => {
+								throw err;
+							})
+						}
+						return response.json();
+					})
+					.then((details) => {
+						if (details && details.payer && details.payer.name) {
+							alert(`Transaction completed by ${details.payer.name.given_name}`);
+						} else {
+							alert("Payer information is unavailable.");
+						}
+						window.location.href="/Cart/Success"
+					})
+					.catch(err => {
+						alert(err.message)
+					})
+				
+			}
+
+		}).render('#paypal-button-container')
+	 </script>
+}
