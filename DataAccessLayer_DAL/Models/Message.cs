@@ -18,6 +18,8 @@ namespace DataAccessLayer_DAL.Models
 
         public bool IsRead { get; set; } = false;
 
+        public bool IsRecalled { get; set; } = false;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

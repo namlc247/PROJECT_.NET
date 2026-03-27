@@ -47,14 +47,22 @@ namespace EprojectSem3.Controllers
             var result = conversations.Select(c => {
                 var otherUser = c.User1Id == myId ? c.User2 : c.User1;
                 var lastMessage = c.Messages?.OrderByDescending(m => m.CreatedAt).FirstOrDefault();
+                var unreadCount = c.Messages?.Count(m => !m.IsRead && m.SenderId != myId) ?? 0;
                 
+                string lastMessageContent = "";
+                if (lastMessage != null)
+                {
+                    lastMessageContent = lastMessage.IsRecalled ? "Tin nhắn đã thu hồi" : lastMessage.Content;
+                }
+
                 return new
                 {
                     conversationId = c.ConversationId,
                     otherUserId = otherUser?.UserId,
                     otherUserName = otherUser?.FullName,
                     otherUserImage = string.IsNullOrEmpty(otherUser?.Image) ? "/images/users.png" : "/" + otherUser.Image,
-                    lastMessage = lastMessage?.Content ?? "",
+                    lastMessage = lastMessageContent,
+                    unreadCount = unreadCount,
                     updatedAt = c.UpdatedAt ?? c.CreatedAt
                 };
             }).ToList();
@@ -76,7 +84,8 @@ namespace EprojectSem3.Controllers
             {
                 messageId = m.MessageId,
                 senderId = m.SenderId,
-                content = m.Content,
+                content = m.IsRecalled ? "Tin nhắn đã thu hồi" : m.Content,
+                isRecalled = m.IsRecalled,
                 createdAt = m.CreatedAt
             }).ToList();
 

@@ -60,5 +60,33 @@ namespace EprojectSem3.Hubs
                 CreatedAt = savedMessage.CreatedAt
             });
         }
+        public async Task RecallMessage(int messageId, int receiverId, int conversationId)
+        {
+            var senderIdStr = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(senderIdStr) || !int.TryParse(senderIdStr, out int senderId))
+            {
+                return;
+            }
+
+            var result = await _messageRepository.RecallMessageAsync(messageId, senderId);
+            if (result)
+            {
+                // Send back to Caller
+                await Clients.Caller.SendAsync("MessageRecalled", new
+                {
+                    MessageId = messageId,
+                    ConversationId = conversationId,
+                    Content = "Tin nhắn đã thu hồi"
+                });
+
+                // Send to Receiver
+                await Clients.User(receiverId.ToString()).SendAsync("MessageRecalled", new
+                {
+                    MessageId = messageId,
+                    ConversationId = conversationId,
+                    Content = "Tin nhắn đã thu hồi"
+                });
+            }
+        }
     }
 }

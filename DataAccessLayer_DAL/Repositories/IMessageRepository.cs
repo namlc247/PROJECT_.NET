@@ -8,5 +8,6 @@ namespace DataAccessLayer_DAL.Repositories
         Task<Message> AddMessageAsync(Message message);
         Task MarkMessagesAsReadAsync(int conversationId, int currentUserId);
         Task<int> GetUnreadMessageCountAsync(int userId);
+        Task<bool> RecallMessageAsync(int messageId, int userId);
     }
 }

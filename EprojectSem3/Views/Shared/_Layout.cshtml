@@ -1,3 +1,5 @@
+@using DataAccessLayer_DAL.Repositories
+@inject IMessageRepository _messageRepo
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,8 +113,22 @@
                                 <a class="nav-link add-listing" asp-controller="Listing" asp-action="Create"><span><i class="fa-solid fa-plus"></i></span>Add Listing</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Chat" asp-action="Index" style="background-color: #f8f9fa; border-radius: 5px; margin-right: 15px;">
+                                @{
+                                    var claimIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                    int unreadConversations = 0;
+                                    if (int.TryParse(claimIdStr, out int claimId))
+                                    {
+                                        unreadConversations = await _messageRepo.GetUnreadMessageCountAsync(claimId);
+                                    }
+                                }
+                                <a class="nav-link position-relative" asp-controller="Chat" asp-action="Index" style="background-color: #f8f9fa; border-radius: 5px; margin-right: 15px;">
                                     <i class="feather-message-circle"></i> Messages
+                                    @if(unreadConversations > 0)
+                                    {
+                                        <span class="position-absolute badge rounded-pill bg-danger" style="font-size: 0.65rem; padding: 0.25em 0.5em; border: 2px solid white; top: -5px; right: -5px;">
+                                            @unreadConversations
+                                        </span>
+                                    }
                                 </a>
                             </li>
                             <li class="nav-item dropdown has-arrow logged-item">

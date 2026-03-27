@@ -61,7 +61,22 @@ namespace BussinessLogicLayer_BLL.Services
                 .Where(m => (m.Conversation.User1Id == userId || m.Conversation.User2Id == userId)
                          && m.SenderId != userId
                          && !m.IsRead)
+                .Select(m => m.ConversationId)
+                .Distinct()
                 .CountAsync();
+        }
+
+        public async Task<bool> RecallMessageAsync(int messageId, int userId)
+        {
+            var message = await _context.Messages.FindAsync(messageId);
+            if (message == null || message.SenderId != userId || message.IsRecalled)
+            {
+                return false;
+            }
+
+            message.IsRecalled = true;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }
