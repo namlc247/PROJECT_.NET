@@ -2,8 +2,8 @@
     ViewData["Title"] = "Messages";
 }
 
-<div class="container mt-4">
-    <div class="row">
+<div class="container my-container-chat">
+    <div class="row" style="height: 100%">
         <!-- Sidebar: Conversations List -->
         <div class="col-md-4 shadow-sm bg-white rounded p-0 border">
             <div class="p-3 bg-light border-bottom">
@@ -15,7 +15,7 @@
         </div>
 
         <!-- Main Chat Area -->
-        <div class="col-md-8 shadow-sm bg-white rounded p-0 border d-flex flex-column" style="height: 600px;">
+        <div class="col-md-8 shadow-sm bg-white rounded p-0 border d-flex flex-column" style="height: 100%;">
             <!-- Chat Header -->
             <div class="p-3 bg-light border-bottom d-flex align-items-center">
                 <img id="chatHeaderImage" src="/images/users.png" class="rounded-circle mr-3" width="40" height="40" style="display: none;" />
@@ -41,6 +41,13 @@
 </div>
 
 @section Scripts {
+    <style>
+        .my-container-chat {
+            height: calc(100vh - 134px);
+            padding-top: 105px;
+            padding-bottom: 20px;
+        }
+    </style>
     <!-- Include SignalR -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 
@@ -50,151 +57,151 @@
         let activeReceiverId = document.getElementById("activeReceiverId").value || null;
 
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl("/chatHub")
-            .build();
+        .withUrl("/chatHub")
+        .build();
 
         // Start SignalR Connection
         connection.start().then(function () {
-            console.log("Connected to Chat Hub");
-            loadConversations();
+        console.log("Connected to Chat Hub");
+        loadConversations();
             
-            // If navigating directly to a chat from another page
-            if (activeConversationId) {
-                openConversation(activeConversationId, activeReceiverId, "@ViewBag.ActiveUserName", "/images/users.png");
-            }
+        // If navigating directly to a chat from another page
+        if (activeConversationId) {
+        openConversation(activeConversationId, activeReceiverId, "@ViewBag.ActiveUserName", "/images/users.png");
+        }
         }).catch(function (err) {
-            return console.error(err.toString());
+        return console.error(err.toString());
         });
 
         // Receive Message from Hub
         connection.on("ReceiveMessage", function (msg) {
-            // If the message belongs to the currently active conversation, display it
-            if (activeConversationId == msg.conversationId) {
-                appendMessage(msg, 'received');
-                scrollToBottom();
-            }
-            // Always reload the conversations list to update latest message & sort order
-            loadConversations();
+        // If the message belongs to the currently active conversation, display it
+        if (activeConversationId == msg.conversationId) {
+        appendMessage(msg, 'received');
+        scrollToBottom();
+        }
+        // Always reload the conversations list to update latest message & sort order
+        loadConversations();
         });
 
         // Message Sent Successfully from Hub (to sync caller's UI)
         connection.on("MessageSent", function (msg) {
-            if (activeConversationId == msg.conversationId) {
-                 appendMessage(msg, 'sent');
-                 scrollToBottom();
-                 document.getElementById("messageInput").value = ""; // clear input
-            }
-            loadConversations();
+        if (activeConversationId == msg.conversationId) {
+        appendMessage(msg, 'sent');
+        scrollToBottom();
+        document.getElementById("messageInput").value = ""; // clear input
+        }
+        loadConversations();
         });
 
         function loadConversations() {
-            fetch('/Chat/GetConversations')
-                .then(response => response.json())
-                .then(data => {
-                    const list = document.getElementById('conversationsList');
-                    list.innerHTML = '';
+        fetch('/Chat/GetConversations')
+        .then(response => response.json())
+        .then(data => {
+        const list = document.getElementById('conversationsList');
+        list.innerHTML = '';
                     
-                    data.forEach(conv => {
-                        const isActive = conv.conversationId == activeConversationId ? 'active' : '';
-                        const date = new Date(conv.updatedAt).toLocaleString();
+        data.forEach(conv => {
+        const isActive = conv.conversationId == activeConversationId ? 'active' : '';
+        const date = new Date(conv.updatedAt).toLocaleString();
                         
-                        const itemHtml = `
-                            <a href="#" class="list-group-item list-group-item-action ${isActive} d-flex align-items-center" 
-                               onclick="openConversation('${conv.conversationId}', '${conv.otherUserId}', '${conv.otherUserName}', '${conv.otherUserImage}'); return false;">
-                                <img src="${conv.otherUserImage}" class="rounded-circle mr-3" width="45" height="45" style="object-fit: cover;" />
-                                <div class="ml-2 w-100">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h6 class="mb-0 text-truncate" style="max-width: 150px;">${conv.otherUserName}</h6>
-                                        <small class="text-muted" style="font-size: 0.75rem;">${new Date(conv.updatedAt).toLocaleDateString()}</small>
-                                    </div>
-                                    <p class="mb-0 text-muted text-truncate" style="max-width: 200px; font-size: 0.85rem;">
-                                        ${conv.lastMessage || 'No messages yet'}
-                                    </p>
-                                </div>
-                            </a>
-                        `;
-                        list.insertAdjacentHTML('beforeend', itemHtml);
-                    });
-                });
+        const itemHtml = `
+        <a href="#" class="list-group-item list-group-item-action ${isActive} d-flex align-items-center"
+        onclick="openConversation('${conv.conversationId}', '${conv.otherUserId}', '${conv.otherUserName}', '${conv.otherUserImage}'); return false;">
+        <img src="${conv.otherUserImage}" class="rounded-circle mr-3" width="45" height="45" style="object-fit: cover;" />
+        <div class="ml-2 w-100">
+        <div class="d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 text-truncate" style="max-width: 150px;">${conv.otherUserName}</h6>
+        <small class="text-muted" style="font-size: 0.75rem;">${new Date(conv.updatedAt).toLocaleDateString()}</small>
+        </div>
+        <p class="mb-0 text-muted text-truncate" style="max-width: 200px; font-size: 0.85rem;">
+        ${conv.lastMessage || 'No messages yet'}
+        </p>
+        </div>
+        </a>
+        `;
+        list.insertAdjacentHTML('beforeend', itemHtml);
+        });
+        });
         }
 
         function openConversation(convId, receiverId, receiverName, receiverImage) {
-            activeConversationId = convId;
-            activeReceiverId = receiverId;
+        activeConversationId = convId;
+        activeReceiverId = receiverId;
             
-            // Update UI Header
-            document.getElementById("chatHeaderName").textContent = receiverName;
-            document.getElementById("chatHeaderName").classList.remove("text-muted");
-            const headerImg = document.getElementById("chatHeaderImage");
-            headerImg.src = receiverImage;
-            headerImg.style.display = "block";
+        // Update UI Header
+        document.getElementById("chatHeaderName").textContent = receiverName;
+        document.getElementById("chatHeaderName").classList.remove("text-muted");
+        const headerImg = document.getElementById("chatHeaderImage");
+        headerImg.src = receiverImage;
+        headerImg.style.display = "block";
             
-            // Enable Input
-            document.getElementById("messageInput").disabled = false;
-            document.getElementById("sendButton").disabled = false;
+        // Enable Input
+        document.getElementById("messageInput").disabled = false;
+        document.getElementById("sendButton").disabled = false;
             
-            // Refresh conversation list to set active class
-            loadConversations();
+        // Refresh conversation list to set active class
+        loadConversations();
 
-            // Fetch History
-            fetch(`/Chat/GetMessages?conversationId=${convId}`)
-                .then(response => response.json())
-                .then(messages => {
-                    const chatBox = document.getElementById('chatMessages');
-                    chatBox.innerHTML = ''; // clear loading state
+        // Fetch History
+        fetch(`/Chat/GetMessages?conversationId=${convId}`)
+        .then(response => response.json())
+        .then(messages => {
+        const chatBox = document.getElementById('chatMessages');
+        chatBox.innerHTML = ''; // clear loading state
                     
-                    messages.forEach(msg => {
-                        const type = msg.senderId == currentUserId ? 'sent' : 'received';
-                        appendMessage(msg, type);
-                    });
-                    scrollToBottom();
-                });
+        messages.forEach(msg => {
+        const type = msg.senderId == currentUserId ? 'sent' : 'received';
+        appendMessage(msg, type);
+        });
+        scrollToBottom();
+        });
         }
 
         function appendMessage(msg, type) {
-            const chatBox = document.getElementById('chatMessages');
-            const time = new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const chatBox = document.getElementById('chatMessages');
+        const time = new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
             
-            let html = ``;
-            if (type === 'sent') {
-                html = `
-                    <div class="d-flex justify-content-end mb-3">
-                        <div class="bg-primary text-white rounded p-2 px-3 shadow-sm" style="max-width: 75%;">
-                            <p class="mb-0">${msg.content}</p>
-                            <small class="text-white-50 float-right mt-1" style="font-size: 0.70rem;">${time}</small>
-                        </div>
-                    </div>
-                `;
-            } else {
-                html = `
-                    <div class="d-flex justify-content-start mb-3">
-                        <div class="bg-white text-dark rounded border p-2 px-3 shadow-sm" style="max-width: 75%;">
-                            <p class="mb-0">${msg.content}</p>
-                            <small class="text-muted float-right mt-1" style="font-size: 0.70rem;">${time}</small>
-                        </div>
-                    </div>
-                `;
-            }
-            chatBox.insertAdjacentHTML('beforeend', html);
+        let html = ``;
+        if (type === 'sent') {
+        html = `
+        <div class="d-flex justify-content-end mb-3">
+        <div class="bg-primary text-white rounded p-2 px-3 shadow-sm" style="max-width: 75%;">
+        <p class="mb-0">${msg.content}</p>
+        <small class="text-white-50 float-right mt-1" style="font-size: 0.70rem;">${time}</small>
+        </div>
+        </div>
+        `;
+        } else {
+        html = `
+        <div class="d-flex justify-content-start mb-3">
+        <div class="bg-white text-dark rounded border p-2 px-3 shadow-sm" style="max-width: 75%;">
+        <p class="mb-0">${msg.content}</p>
+        <small class="text-muted float-right mt-1" style="font-size: 0.70rem;">${time}</small>
+        </div>
+        </div>
+        `;
+        }
+        chatBox.insertAdjacentHTML('beforeend', html);
         }
 
         function scrollToBottom() {
-            const chatBox = document.getElementById('chatMessages');
-            chatBox.scrollTop = chatBox.scrollHeight;
+        const chatBox = document.getElementById('chatMessages');
+        chatBox.scrollTop = chatBox.scrollHeight;
         }
 
         function sendMessage(event) {
-            event.preventDefault();
-            const input = document.getElementById("messageInput");
-            const content = input.value.trim();
+        event.preventDefault();
+        const input = document.getElementById("messageInput");
+        const content = input.value.trim();
             
-            if (content && activeReceiverId) {
-                // Sent to hub
-                connection.invoke("SendMessage", parseInt(activeReceiverId), content).catch(function (err) {
-                    return console.error(err.toString());
-                });
-                // We don't clear input here, we clear it on "MessageSent" callback to confirm delivery
-            }
+        if (content && activeReceiverId) {
+        // Sent to hub
+        connection.invoke("SendMessage", parseInt(activeReceiverId), content).catch(function (err) {
+        return console.error(err.toString());
+        });
+        // We don't clear input here, we clear it on "MessageSent" callback to confirm delivery
+        }
         }
     </script>
 }
